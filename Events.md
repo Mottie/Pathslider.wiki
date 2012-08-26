@@ -24,7 +24,7 @@ use one of the callback functions
 
 ```javascript
 // No namespace here!
-$('#slider').kwicks({
+$('#slider').pathslider({
   create: function(slider){
     alert('ready for action boss!'); 
   }
