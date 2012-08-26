@@ -15,6 +15,11 @@ Wiki Pages: [[Home]] | [[FAQ]] | [[Setup]] | [[Options]] | [[Events]] | [[Theme]
 * [Pathslider](http://mottie.github.com/Pathslider/index.html)
 * [Pathslider Builder](http://mottie.github.com/Pathslider/builder.html)
 
+### **Other Demos**
+
+* [Pathslider Playground](http://jsfiddle.net/Mottie/ZAtGE/)
+* [Show current percent in a tooltip](http://jsfiddle.net/Mottie/ZAtGE/1/) (uses [Jatt](https://github.com/Mottie/Jatt))
+
 ### **Known Problems**
 
 * The grip/handle will work if the loop folds back on itself - try these points to see an example: 75,200,200,-125,-200,0,225,200
