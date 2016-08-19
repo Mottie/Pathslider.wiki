@@ -1,17 +1,17 @@
 Wiki Pages: [[Home]] | [[FAQ]] | [[Setup]] | [[Options]] | [[Events]] | [[Theme]] | [[Change]]
 
-##Page Head
+## Page Head
 
 ```html
 <!-- jQuery (required) -->
-<script src="http://ajax.googleapis.com/ajax/libs/jquery/1.7/jquery.min.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.7/jquery.min.js"></script>
 
 <!--Pathslider files (required) -->
 <link href="css/pathslider.css" rel="stylesheet">
 <script src="js/jquery.pathslider.js"></script>
 ```
 
-##CSS
+## CSS
 
 ```css
 #slider {
@@ -25,13 +25,13 @@ Wiki Pages: [[Home]] | [[FAQ]] | [[Setup]] | [[Options]] | [[Events]] | [[Theme]
 * A background image can be added when emphasizes the curve, as canvas is only able to add a stroke style (solid, gradient or pattern) to the curve.
 * The background image position will most likely need to be adjusted to get the grip centered on the curve.
 
-##HTML
+## HTML
 
 ```html
 <div id="slider"></div>
 ```
 
-##Script (showing defaults)
+## Script (showing defaults)
 
 ```javascript
 $('#slider').pathslider({
@@ -46,7 +46,12 @@ $('#slider').pathslider({
   // use canvas, if available
   useCanvas  : true,
   // canvas bezier curve styling
-  curve      : { width: 4, color: "#333", cap: "round" },
+  curve      : {
+    width: 4,
+    // set to array (v1.0.0) for a color gradient, e.g. ["#f00", "#00f"]
+    color: "#333",
+    cap: "round"
+  },
 
   // *** Curve settings ***
   // 0-100 starting percentage value
@@ -68,5 +73,23 @@ $('#slider').pathslider({
   tolerance  : 3,
   // Distance from cursor x/y to find matching x/y on the curve (should be about the same size as the grip)
   range      : 30
+
+  // *** Callback functions (bound by event hooks) ***
+  create : function(event, slider) {},
+  update : function(event, slider) {},
+  start  : function(event, slider) {},
+  slide  : function(event, slider) {},
+  change : function(event, slider) {},
+  stop   : function(event, slider) {},
+
+  // canvas callback
+  drawCanvas : function(slider, ctx, points) {
+    // if doing something else to the canvas, use
+    // slider.finishCurve(ctx, points);
+    // return false;
+  }
+
 });
 ```
+
+Methods

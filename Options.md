@@ -31,6 +31,9 @@ Wiki Pages: [[Home]] | [[FAQ]] | [[Setup]] | [[Options]] | [[Events]] | [[Theme]
 * The curve `color` style can be set. At present, the builder only allows a solid color. In future versions of the builder, I hope to include a method to include a gradient or pattern.
 * The `cap` setting determines how the end of the curve is drawn. Canvas settings are "round", "butt" and "square". Please see [this page](https://developer.mozilla.org/samples/canvas-tutorial/4_6_canvas_linecap.html) to see the differences in these settings.
 * The default setting is `{ width: 4, color: "#333", cap: "round" }`
+* In version 1.0.0, if the `color` setting is an array of two colors:
+  * The first color will apply to the portion of the curve to the left of the grip, and the second color will apply to the curve right of the grip.
+  * This method adds a linear gradient which works well on linear sliders. Sliders that loop back on themselves (like presets 4 & 5 of the [builder demo](https://mottie.github.io/Pathslider/builder.html)) will not accurately add the gradient colors using this method.
 
 ## **Curve Settings**
 
@@ -49,7 +52,7 @@ Wiki Pages: [[Home]] | [[FAQ]] | [[Setup]] | [[Options]] | [[Events]] | [[Theme]
 * Currently, the bezier curve requires four points: start, start control, end control and ending points.
 * If you've ever used Adobe Illustator or Corel Draw, you'll recognize this curve.
 
-    ![points of the bezier curve](http://mottie.github.com/Pathslider/demo/wiki/pathslider-points.png)
+    ![points of the bezier curve](https://mottie.github.io/Pathslider/demo/wiki/pathslider-points.png)
 
 * These points are set up as follows: Given these points
 
@@ -64,7 +67,7 @@ Wiki Pages: [[Home]] | [[FAQ]] | [[Setup]] | [[Options]] | [[Events]] | [[Theme]
 
 * Additionally, it would help to be aware that the canvas coordinate systems has a flipped y-axis when compared to the cartesian coordinate system
 
-    ![cartesian versus canvas coordinate systems](http://mottie.github.com/Pathslider/demo/wiki/coordinate-system.png)
+    ![cartesian versus canvas coordinate systems](https://mottie.github.io/Pathslider/demo/wiki/coordinate-system.png)
 
 ## **Smoothness Tweaks**
 
@@ -93,5 +96,51 @@ Wiki Pages: [[Home]] | [[FAQ]] | [[Setup]] | [[Options]] | [[Events]] | [[Theme]
 
 ## **Callbacks**
 
-* `create`, `update`, `start`, `slide`, `change` and `stop`
- * See the [[Events]] page for more details.
+### **drawCanvas**
+
+* This callback function, added in v1.0.0, is called before create and slide events to allow modifying the canvas.
+* This function is never executed if the the browser does not support the use of canvas or the `useCanvas` option is `false`.
+* Use this callback to add a gradient stroke, or apply any desired canvas changes.
+* The canvas (`ctx`) `lineCap`, `lineJoin`, `lineWidth` and `strokeStyle` are set from the plugin options **before** this callback. Modify them as desired, or if applying other changes to the canvase, make sure to draw the curve first - use `slider.finishCurve(ctx, points)`
+* The canvas `beginPath`, `moveTo`, `bezierCurveTo` and `stroke` functions are executed **after** this callback, unless you explicitly `return false` from the `drawCanvas` function. It was done this way just in case you have already performed those drawing functions.
+* This example shows how to add a linear gradient (same method used when the `curve.color` setting is an array). It works well on *linear sliders*. Sliders that loop (like presets 4 & 5 of the [builder demo](https://mottie.github.io/Pathslider/builder.html)) will not accurately add the gradient colors using this method.
+
+    ```js
+    drawCanvas : function(slider, ctx, points) {
+      // slider.ctx === ctx
+      // slider.pointsxy === points
+      // *** if drawing something else on the canvas, make sure finish drawing
+      // the curve first!
+      // slider.finishCurve(ctx, points);
+      // ***
+      var start = slider.percent / 100,
+        grad = ctx.createLinearGradient(points[0], points[1], points[6], points[7]);
+      grad.addColorStop(0, '#f00');
+      grad.addColorStop(start, '#f00');
+      if (start + 0.01 <= 1) {
+        start += 0.01;
+      }
+      grad.addColorStop(start, '#00f');
+      grad.addColorStop(1, '#00f');
+      // assign gradients to fill and stroke styles
+      ctx.strokeStyle = grad;
+
+      // return a false value to prevent the curve from being drawn
+      // in case you already did it!
+      // return false;
+    },
+    ```
+
+* The following canvas functions are executed after the `drawCanvas` callback, *if `return false` is not used*:
+
+    ```
+    ctx.beginPath();
+    ctx.moveTo(points[0], points[1]);
+    ctx.bezierCurveTo(points[2], points[3], points[4], points[5], points[6], points[7]);
+    ctx.stroke();
+    ```
+
+  These canvas functions are included inside of `slider.finishCurve(ctx, points)`.
+
+### **Other**
+* The `create`, `update`, `start`, `slide`, `change` and `stop` callbacks are called when the event is triggered. For more details, see the [[Events]] page.

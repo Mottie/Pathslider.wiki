@@ -10,12 +10,12 @@ These events were match to be similar to the [jQuery UI Slider events](http://jq
 * `stop`  - Called when the grip/handle is released (mouseup)
 * `update` - Only called from the builder extension when the user moves any of the control points and the canvas updates.
 
-####**Examples** 
+### **Examples**
 You can bind to any of these custom event triggers as follows (see the demo page source for another example)
 
 ```javascript
 // All bound events need to include the name space ".pathslider" at the end of the event
-$('#slider').bind('change.pathslider', function(e, slider){
+$('#slider').bind('change.pathslider', function(event, slider){
   alert( 'new pathslider value is ' + slider.percent + '%' );
 });
 ```
@@ -25,8 +25,10 @@ use one of the callback functions
 ```javascript
 // No namespace here!
 $('#slider').pathslider({
-  create: function(slider){
-    alert('ready for action boss!'); 
+  // event is included as a parameter because internally all callbacks
+  // are executed when an event is triggered
+  create: function(event, slider){
+    alert('ready for action boss!');
   }
 });
 ```
@@ -39,7 +41,7 @@ $('#slider').pathslider(20, function(slider){
 });
 ```
 
-####**Callback Arguments**
+### **Callback Arguments**
 If you use "slider" in the callback function, e.g. `function(slider){...}`, or in the trigger function, e.g. `function(e, slider){...}` these arguments will be available
 
 * `slider.$el` - jQuery object of the slider (#slider).
@@ -51,3 +53,4 @@ If you use "slider" in the callback function, e.g. `function(slider){...}`, or i
 
 * `slider.setSlider(#)` - set the slider to the desired percentage (# is the percentage)
 * `slider.update()` - Update the canvas (if used) and grip/handle positioning as well as refreshing the stored data points.
+* `slider.redraw()` - redraw pathslider curve & call `slider.update()` and `slider.setSlider()` functions.
